@@ -1595,3 +1595,10 @@ button {
 .pp-result-newitem {
   font-size: 22px;
 }
+
+.pp-set-version {
+  margin-top: 12px;
+  text-align: center;
+  font-size: 13px;
+  opacity: 0.5;
+}

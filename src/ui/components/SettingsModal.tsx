@@ -173,6 +173,8 @@ export function SettingsModal({ progress, onUpdateSettings, onResetProgress, onU
           <ConfirmButton label="一键满星（开发调试）" confirmLabel="再点一次确认满星" onConfirm={onFillStars} />
         )}
         <ConfirmButton label="重置进度" confirmLabel="再点一次确认重置（星星和图鉴都会消失）" onConfirm={onResetProgress} />
+        {/* typeof 守卫：vitest 不走 vite.config 的 define 时不炸 */}
+        <div class="pp-set-version">版本 {typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : 'dev'}</div>
       </div>
     </div>
   );

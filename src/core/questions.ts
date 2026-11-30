@@ -213,9 +213,16 @@ function toneVariant(w: WordEntry, taken: ReadonlySet<string>, rng: Rng): string
   return null;
 }
 
+// 整词 TTS 的「实际读音」：三声连读，前一个三声读成二声（shuǐguǒ 实读 shuíguǒ）。
+// 课本按原调标注，但假词绝不能恰好等于实际读音——否则听到的就是干扰项。
+function spokenForm(w: WordEntry): string {
+  const t = w.syl.map(splitTone);
+  return w.syl.map((s, i) => (t[i].tone === 3 && t[i + 1]?.tone === 3 ? toneMark(t[i].base, 2) : s)).join('');
+}
+
 function wordPick(w: WordEntry, pool: readonly WordEntry[], rng: Rng): WordPick {
   const answer = wordText(w);
-  const real = new Set(pool.map(wordText));
+  const real = new Set([...pool.map(wordText), spokenForm(w)]);
   const others = shuffle(pool.filter((x) => x !== w), rng).map(wordText);
   const variant = toneVariant(w, real, rng);
   const distractors = variant ? [variant, others[0]] : others.slice(0, 2);

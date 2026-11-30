@@ -36,6 +36,7 @@ import { Result } from './screens/Result';
 import { RotateOverlay } from './components/RotateOverlay';
 import { SettingsModal } from './components/SettingsModal';
 import { ProfilePicker } from './components/ProfilePicker';
+import { setSafeToReload } from '../pwa';
 
 // 竖屏检测——结构与姊妹项目 App.tsx 的 usePortrait 一致（scale.ts 旁未导出，本地复刻）。
 function usePortrait(): boolean {
@@ -174,6 +175,10 @@ export function App() {
 
   // 启动即应用持久化音量（滑杆变更走 updateSettings）。
   useEffect(() => { setClipVolume(progressRef.current.settings.clipVolume); }, []);
+  // 新版本已接管时，只在「星系图 + 无弹窗 + 无星星提示 + 已选完人」才重载，绝不打断答题/结算。
+  useEffect(() => {
+    setSafeToReload(screen === 'map' && !settingsOpen && !toast && !needPick);
+  }, [screen, settingsOpen, toast, needPick]);
 
   const updateProgress = (p: Progress) => {
     // 同步刷 ref：setProgressState 是异步的，同一事件回调里紧接着读

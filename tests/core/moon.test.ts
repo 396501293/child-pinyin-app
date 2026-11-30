@@ -7,11 +7,36 @@ import { nodeOfLesson } from '../../src/core/curriculum';
 import { buildMoon, questionItem, wordText } from '../../src/core/questions';
 import { seeded } from './helpers';
 import { defaultProgress } from '../../src/core/types';
-import { MOONS, picId } from '../../src/data/wordbank';
+import { MOONS, picId, splitTone } from '../../src/data/wordbank';
+import { toneMark } from '../../src/core/pinyin';
 
 const SEEDS = Array.from({ length: 30 }, (_, i) => i + 1);
 
 describe('buildMoon', () => {
+  // 三声连读变调：TTS 把 shuǐguǒ 实读成 shuíguǒ。假词若恰好是这个「实际读音」，
+  // 听到的和干扰项一模一样——孩子选错不是他的错。
+  it('听词选拼音的假词不能等于整词 TTS 的实际变调读音（3+3 → 2+3）', () => {
+    const sandhiOf = (syl: readonly string[]) => {
+      const t = syl.map((s) => splitTone(s));
+      return syl.map((s, i) =>
+        t[i].tone === 3 && t[i + 1]?.tone === 3 ? toneMark(t[i].base, 2) : s).join('');
+    };
+    let checked = 0;
+    for (const moon of MOONS) {
+      for (const seed of Array.from({ length: 200 }, (_, i) => i + 1)) {
+        for (const q of buildMoon(moon.lesson, seeded(seed))) {
+          if (q.kind !== 'word-pick') continue;
+          const w = moon.words.find((x) => wordText(x) === q.answer)!;
+          const spoken = sandhiOf(w.syl);
+          if (spoken === q.answer) continue;
+          checked++;
+          expect(q.options, `${w.hz}`).not.toContain(spoken);
+        }
+      }
+    }
+    expect(checked).toBeGreaterThan(0);
+  });
+
   for (const moon of MOONS) {
     it(`L${moon.lesson}：3 看图 + 3 听词（洗牌）+ 末尾 2 点读，选项合法`, () => {
       const real = new Set(moon.words.map(wordText));
